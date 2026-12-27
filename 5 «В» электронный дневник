@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Электронная школа — 5В</title>
+<style>
+:root{
+  --navy:#0f1b33; --blue:#2f6fed; --blue-soft:#eaf1ff;
+  --bg:#eef3fa; --card:#fff; --line:#e3eaf4;
+  --text:#0f172a; --muted:#6b7a90;
+  --green:#16a34a; --orange:#e28a00; --red:#dc2626;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+
+/* вход */
+#login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0f1b33,#152544);padding:20px}
+.login-card{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:36px 32px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.login-card h1{font-size:1.5rem;text-align:center;color:var(--navy);margin-bottom:4px}
+.login-card p{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafd;font-size:.94rem;outline:none}
+.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.login-btn{width:100%;padding:13px;border:none;border-radius:13px;background:linear-gradient(135deg,#2f6fed,#1f4fd0);color:#fff;font-weight:800;font-size:.95rem;cursor:pointer;margin-top:10px}
+.login-hint{font-size:.78rem;color:var(--muted);text-align:center;margin-top:14px;line-height:1.6}
+.login-hint b{color:var(--blue)}
+
+/* ученик */
+#studentApp{display:none}
+.header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.header-logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.header-title{font-weight:800;font-size:1.02rem;line-height:1.12}
+.header-menu{margin-left:auto;font-size:1.5rem;cursor:pointer;background:none;border:none;color:#fff}
+.container{max-width:840px;margin:0 auto;padding:20px 16px 80px}
+.diary-title{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;font-size:1.28rem;font-weight:800;color:var(--navy);line-height:1.35;margin-bottom:18px;box-shadow:0 10px 30px rgba(15,27,51,.08)}
+.mode-buttons{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.mode-btn{flex:1;min-width:150px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-weight:700;font-size:.9rem;cursor:pointer}
+.mode-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.period-card{background:#fff;border-radius:16px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(15,27,51,.08);border:1px solid var(--line)}
+.period-card .label{font-weight:800;font-size:.98rem;color:var(--navy)}
+.period-controls{display:flex;align-items:center;gap:8px}
+.period-controls .cal{width:40px;height:40px;border-radius:12px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.period-controls button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--navy)}
+.period-controls button:disabled{opacity:.35;cursor:default}
+.day-card{background:#fff;border-radius:18px;overflow:hidden;margin-bottom:18px;box-shadow:0 10px 30px rgba(15,27,51,.08);border:1px solid var(--line)}
+.day-head{background:linear-gradient(135deg,#eaf1ff,#f5f9ff);text-align:center;font-weight:800;font-size:.98rem;padding:14px;border-bottom:1px solid var(--line);color:var(--navy)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:.9rem;text-align:left;vertical-align:top}
+th{background:#f7faff;color:var(--muted);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px}
+tr:last-child td{border-bottom:none}
+.lesson-subj{font-weight:700;font-size:.95rem;color:var(--navy)}
+.lesson-hw{font-size:.86rem;color:var(--muted);margin-top:2px}
+.lesson-time{font-size:.78rem;color:#9aa7b8;margin-top:4px}
+.t-mark{color:var(--blue);font-weight:800;margin-left:6px}
+.quarter-divider{background:linear-gradient(135deg,#2f6fed,#1f4fd0);border-radius:18px;padding:20px;text-align:center;margin-bottom:18px;color:#fff}
+.quarter-divider .num{font-size:2.1rem;font-weight:900;line-height:1}
+.quarter-divider .txt{font-size:1.05rem;font-weight:800;letter-spacing:.6px;margin-top:4px}
+.quarter-divider .dates{font-size:.82rem;opacity:.85;margin-top:4px}
+
+/* меню */
+.drawer-overlay{position:fixed;inset:0;background:rgba(10,18,35,.55);z-index:40;display:none}
+.drawer-overlay.show{display:block}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:300px;background:linear-gradient(180deg,#152544,#0f1b33);color:#fff;z-index:50;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-header{padding:20px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.drawer-header .logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.15rem}
+.drawer-header .title{font-weight:800;font-size:1rem;line-height:1.1}
+.drawer-close{margin-left:auto;font-size:1.6rem;background:none;border:none;color:#fff;cursor:pointer}
+.drawer-items{padding:14px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.drawer-item{padding:14px 16px;border-radius:12px;font-weight:600;font-size:.94rem;color:#cbd5e1;background:none;border:none;text-align:left;cursor:pointer}
+.drawer-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.drawer-item.active{background:#fff;color:var(--blue)}
+.drawer-footer{padding:16px 18px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:10px}
+.drawer-avatar{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.drawer-user{font-size:.9rem;font-weight:700}
+.drawer-badge{display:inline-block;background:#facc15;color:#1e293b;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:6px;margin-top:3px}
+.drawer-exit{margin-left:auto;background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer}
+
+/* учитель */
+#teacherApp{display:none}
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:12px}
+.topbar .brand{font-weight:800;font-size:1.1rem;color:var(--navy)}
+.role-pill{margin-left:auto;background:var(--blue-soft);color:var(--blue);padding:8px 16px;border-radius:24px;font-size:.82rem;font-weight:700;cursor:pointer}
+.tabs{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 24px;overflow-x:auto}
+.tab{padding:14px 20px;font-size:.9rem;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:800}
+.page{max-width:1160px;margin:0 auto;padding:26px 24px 80px}
+.view{display:none}
+.view.active{display:block}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+select.mini{padding:9px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:.86rem;outline:none}
+.lesson-form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:20px}
+.lesson-form label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+.lesson-form textarea{width:100%;min-height:66px;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-family:inherit;font-size:.9rem;outline:none;background:#f8fafd;resize:vertical}
+.btn-solid{background:linear-gradient(135deg,#2f6fed,#1f4fd0);color:#fff;border:none;border-radius:12px;padding:11px 22px;font-size:.86rem;font-weight:800;cursor:pointer;margin-top:14px}
+.journal-wrap{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:20px}
+.journal-scroll{overflow-x:auto}
+table.journal{width:100%;border-collapse:collapse;min-width:520px}
+table.journal th,table.journal td{border-bottom:1px solid var(--line);padding:11px 14px;font-size:.86rem;text-align:left}
+table.journal th{background:#f7faff;color:var(--muted);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+table.journal .date-col{text-align:center;border-left:2px solid var(--blue);border-right:2px solid var(--blue);min-width:84px}
+.grade-cell-flex{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+.circle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-weight:800;font-size:.85rem;border:none;margin:2px}
+.circle.high{background:var(--green);color:#fff}
+.circle.mid{background:var(--orange);color:#3d2600}
+.circle.low{background:var(--red);color:#fff}
+.circle.absent{background:#eef1f5;color:#9aa7b8}
+.circle.add{background:#fff;border:2px dashed #bfdbfe;color:var(--blue);font-size:1.05rem;cursor:pointer}
+.journal-nav{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.journal-nav button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.1rem}
+.journal-nav button:disabled{opacity:.35;cursor:default}
+.journal-nav span{font-size:.84rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- вход -->
+<div id="login">
+  <div class="login-card">
+    <h1>Электронная школа</h1>
+    <p>Электронный дневник · 5 «В» класс</p>
+    <div class="field">
+      <label>Кто вы?</label>
+      <select id="roleSel" onchange="updateHint()">
+        <option value="student">Ученик</option>
+        <option value="teacher">Учитель</option>
+      </select>
+    </div>
+    <div class="field"><label>Логин</label><input id="loginInput" value="kunets_danil"></div>
+    <div class="field"><label>Пароль</label><input id="passInput" type="password" value="kunets_danil123"></div>
+    <button class="login-btn" onclick="doLogin()">Войти</button>
+    <p class="login-hint" id="loginHint"></p>
+  </div>
+</div>
+
+<!-- меню -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="logo">🎓</div>
+    <div class="title">Электронная<br>школа</div>
+    <button class="drawer-close" onclick="closeDrawer()">×</button>
+  </div>
+  <div class="drawer-items">
+    <button class="drawer-item active" onclick="openDrawerSection('diary')">📘 Дневник</button>
+    <button class="drawer-item" onclick="openDrawerSection('schedule')">📅 Расписание</button>
+  </div>
+  <div class="drawer-footer">
+    <div class="drawer-avatar">🎓</div>
+    <div>
+      <div class="drawer-user">Кунец Д.Д.</div>
+      <div class="drawer-badge">Кабинет обучающегося</div>
+    </div>
+    <button class="drawer-exit" onclick="doLogout()">⏻</button>
+  </div>
+</div>
+
+<!-- ученик -->
+<div id="studentApp">
+  <div class="header">
+    <div class="header-logo">🎓</div>
+    <div class="header-title">Электронная<br>школа</div>
+    <button class="header-menu" onclick="openDrawer()">☰</button>
+  </div>
+
+  <div class="container">
+    <div id="section-diary">
+      <div class="diary-title">
+        Электронный дневник обучающегося 5 «В» класса,<br>
+        <span id="studentNameTitle">Кунец Данил</span>
+      </div>
+
+      <div class="mode-buttons">
+        <button class="mode-btn active" id="btnCurrent" onclick="switchDiaryMode('current')">Текущие уроки</button>
+        <button class="mode-btn" id="btnFinal" onclick="switchDiaryMode('final')">Итоговые отметки</button>
+      </div>
+
+      <div id="currentMode">
+        <div class="period-card">
+          <div class="label" id="periodLabel"></div>
+          <div class="period-controls">
+            <div class="cal">📅</div>
+            <button id="btnPrev" onclick="prevWeek()">‹</button>
+            <button id="btnNext" onclick="nextWeek()">›</button>
+          </div>
+        </div>
+        <div id="quarterBanner"></div>
+        <div id="daysContainer"></div>
+      </div>
+
+      <div id="finalMode" style="display:none">
+        <div class="period-card">
+          <div class="label">Четвертные отметки</div>
+          <div class="period-controls">
+            <select class="mini" id="quarterSelFinal" onchange="renderFinal()">
+              <option value="1">1-ая четверть</option>
+              <option value="2">2-ая четверть</option>
+            </select>
+          </div>
+        </div>
+        <div class="day-card"><table id="finalTable"></table></div>
+      </div>
+    </div>
+
+    <div id="section-schedule" style="display:none">
+      <div class="quarter-divider">
+        <div class="num">📅</div>
+        <div class="txt">Расписание четвертей</div>
+      </div>
+      <div class="day-card">
+        <table>
+          <tr><th>Четверть</th><th>Начало</th><th>Конец</th></tr>
+          <tr><td>1-ая</td><td>01.09.2026</td><td>31.10.2026</td></tr>
+          <tr><td>2-ая</td><td>09.11.2026</td><td>24.12.2026</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- учитель -->
+<div id="teacherApp">
+  <div class="topbar">
+    <div class="brand">АИС «Движение» · 5В</div>
+    <div class="role-pill" onclick="doLogout()">Учитель ▾</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTeacherTab('journal')">Журнал</button>
+    <button class="tab" onclick="switchTeacherTab('schedule')">Расписание</button>
+    <button class="tab" onclick="switchTeacherTab('class')">Класс</button>
+  </div>
+
+  <div class="page">
+    <div id="view-journal" class="view active">
+      <h2 style="font-size:1.4rem;margin-bottom:6px">Журнал</h2>
+      <div style="font-size:.86rem;color:var(--muted);margin-bottom:14px">
+        Классный руководитель: <b>Кунин Данил Дмитриевич</b><br>
+        Учитель: <b id="teacherName">—</b>
+      </div>
+
+      <div class="filters">
+        <select class="mini"><option>5В</option></select>
+        <select class="mini" id="subjectSel"></select>
+      </div>
+
+      <div class="lesson-form">
+        <h4 style="margin-bottom:10px">Тема и домашнее задание</h4>
+        <label>Тема урока</label>
+        <textarea placeholder="Повторение 4 класса"></textarea>
+        <label>Домашнее задание</label>
+        <textarea placeholder="Введите домашнее задание"></textarea>
+        <button class="btn-solid" onclick="alert('Сохранено')">Сохранить</button>
+      </div>
+
+      <div class="journal-nav">
+        <button id="jPrev" onclick="journalPrev()">‹</button>
+        <button id="jNext" onclick="journalNext()">›</button>
+        <span id="jInfo"></span>
+      </div>
+
+      <div class="journal-wrap">
+        <div class="journal-scroll"><table class="journal" id="teacherJournal"></table></div>
+      </div>
+    </div>
+
+    <div id="view-schedule" class="view">
+      <div class="journal-wrap"><div class="journal-scroll"><table class="journal" id="teacherSchedule"></table></div></div>
+    </div>
+
+    <div id="view-class" class="view">
+      <div class="journal-wrap"><div class="journal-scroll"><table class="journal" id="classTable"></table></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== ДАННЫЕ И КОНФИГ (СВЕРХУ) ====== */
+var CONFIG = {
+  schoolYearStart: new Date(2026, 8, 1),
+  schoolYearEnd:   new Date(2026, 11, 24),
+  quarters: [
+    { id:1, roman:"I",  title:"ЧЕТВЕРТЬ", start:"01.09.2026", end:"31.10.2026" },
+    { id:2, roman:"II", title:"ЧЕТВЕРТЬ", start:"09.11.2026", end:"24.12.2026" }
+  ],
+  vacations: [
+    { start:"01.11.2026", end:"08.11.2026" },
+    { start:"25.12.2026", end:"10.01.2027" }
+  ]
+};
+
+var FINAL_MARKS = {
+  "1":[
+    {name:"Английский язык",mark:"8"},
+    {name:"Белорусская литература",mark:"8"},
+    {name:"Белорусская мова",mark:"7"},
+    {name:"Всемирная история",mark:"8"},
+    {name:"Искусство",mark:"зач."},
+    {name:"Математика",mark:"7"},
+    {name:"ОБЖ",mark:"зач."},
+    {name:"Русская литература",mark:"10"},
+    {name:"Русский язык",mark:"7"},
+    {name:"Трудовое обучение",mark:"9"},
+    {name:"Человек и мир",mark:"10"}
+  ],
+  "2":[
+    {name:"Английский язык",mark:"8"},
+    {name:"Белорусская литература",mark:"8"},
+    {name:"Белорусская мова",mark:"7"},
+    {name:"Всемирная история",mark:"8"},
+    {name:"Искусство",mark:"зач."},
+    {name:"Математика",mark:"7"},
+    {name:"ОБЖ",mark:"зач."},
+    {name:"Русская литература",mark:"10"},
+    {name:"Русский язык",mark:"7"},
+    {name:"Трудовое обучение",mark:"9"},
+    {name:"Человек и мир",mark:"10"}
+  ]
+};
+
+var WEEK_PATTERN = {
+  1:[["1. Беларуская мова","§1","08:00"],["2. Английский язык","упр.1","09:00"],["3. Математика","§1, №1","10:00"],["4. Русский язык","§1, упр.1","11:00"],["5. Русская литература","стр. 10","12:00"],["6. Бел. литература","стр. 8","12:55"]],
+  2:[["1. Бел. литература","стр. 10","08:00"],["2. Математика","§1, №2","09:00"],["3. Русский язык","§2, упр.2","10:00"],["4. Беларуская мова","§2","11:00"],["5. Физкультура","","12:00"],["6. История","§1","12:55"]],
+  3:[["1. Русский язык","§3","08:00"],["2. Математика","§2, №3","09:00"],["3. Человек и мир","§1","10:00"],["4. Беларуская мова","§3","11:00"],["5. Русский язык","§3, упр.3","12:00"],["6. Физкультура","","12:55"]],
+  4:[["1. История","§2","08:00"],["2. ОБЖ","","09:00"],["3. Физкультура","","10:00"],["4. Русский язык","§4","11:00"],["5. Математика","§3, №4","12:00"]],
+  5:[["1. Искусство","","08:00"],["2. Математика","§4, №5","09:00"],["3. Русский язык","§5","10:00"],["4. Беларуская мова","§4","11:00"],["5. Физкультура","","12:00"],["6. Классный час","","12:55"]]
+};
+
+var STUDENTS = [
+  {id:"kunets_dmitry", name:"Кунец Дмитрий"},
+  {id:"kunets_anna", name:"Кунец Анна"},
+  {id:"kunets_yana", name:"Кунец Яна"},
+  {id:"kunets_eva", name:"Кунец Ева"},
+  {id:"kunets_artem", name:"Кунец Артём"},
+  {id:"kunets_danil", name:"Кунец Данил"},
+  {id:"kunets_tatyana", name:"Кунец Татьяна"},
+  {id:"nikolaenko_natalya", name:"Николаенко Наталья"},
+  {id:"nikolaenko_olga", name:"Николаенко Ольга"},
+  {id:"morozova_natalya", name:"Морозова Наталья"},
+  {id:"shevchuk_oksana", name:"Шевчук Оксана"},
+  {id:"klepcha_raisa", name:"Клепча Раиса"}
+];
+
+var TEACHERS = {
+  math:{name:"Кунец Даниил", subject:"Математика", password:"math123"},
+  rus:{name:"Кузнецов Дмитрий", subject:"Русский язык", password:"rus123"},
+  lit:{name:"Соколова Анна", subject:"Литература", password:"lit123"},
+  hist:{name:"Морозов Игорь", subject:"История", password:"hist123"},
+  bio:{name:"Лебедева Наталья", subject:"Биология", password:"bio123"},
+  eng:{name:"Волкова Елена", subject:"Английский", password:"eng123"},
+  trud:{name:"Титов Алексей", subject:"Трудовое обучение", password:"trud123"},
+  obzh:{name:"Фёдоров Павел", subject:"ОБЖ", password:"obzh123"},
+  art:{name:"Романова Ирина", subject:"Искусство", password:"art123"},
+  homeroom:{name:"Кунин Данил Дмитриевич", subject:"Классный руководитель", password:"homeroom123"}
+};
+
+var SUBJECTS = ["Математика","Русский язык","Литература","История","Биология","Английский","Трудовое обучение","ОБЖ","Искусство"];
+
+var TEACHER_GRADES = {};
+var currentWeek = 0;
+var teacherDatePage = 0;
+var currentRole = "student";
+var currentUser = {id:"kunets_danil", name:"Кунец Данил", subject:null};
+
+var DAY_NAMES = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+
+function isSchoolDay(d){ var wd = d.getDay(); return wd >= 1 && wd <= 5;
